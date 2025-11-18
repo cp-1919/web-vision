@@ -1,0 +1,29 @@
+[gd_scene load_steps=5 format=3 uid="uid://cdgotoljaxsxt"]
+
+[ext_resource type="PackedScene" uid="uid://dxnx8vdvccdxo" path="res://ui/Player.tscn" id="1_8b1mw"]
+
+[sub_resource type="PhysicalSkyMaterial" id="PhysicalSkyMaterial_dwuen"]
+ground_color = Color(0.7253096, 0.5962431, 0.4534006, 1)
+
+[sub_resource type="Sky" id="Sky_drscc"]
+sky_material = SubResource("PhysicalSkyMaterial_dwuen")
+
+[sub_resource type="Environment" id="Environment_dwuen"]
+background_mode = 2
+background_canvas_max_layer = -1
+sky = SubResource("Sky_drscc")
+tonemap_mode = 2
+glow_enabled = true
+
+[node name="ExampleScene" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_dwuen")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(-0.866025, -0.433013, 0.25, 0, 0.5, 0.866025, -0.5, 0.75, -0.433013, 0, 0, 0)
+shadow_enabled = true
+
+[node name="Player" parent="." instance=ExtResource("1_8b1mw")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.34278, 0)
+motion_mode = 1

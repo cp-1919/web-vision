@@ -1,0 +1,2 @@
+https://codepen.io/mediapipe-preview/pen/gOKBGPN?editors=0010
+https://github.com/godotengine/godot/releases/download/4.5-stable/Godot_v4.5-stable_export_templates.tpz

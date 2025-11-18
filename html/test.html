@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>My Template</title>
+        <meta charset="UTF-8">
+    </head>
+    <body>
+        <script src="bridge.js"></script>
+        <script>
+            const testCam = new JsBridge.InteractCamera();
+            testCam.init().then(()=>{
+                testCam.play(r=>console.log(r),r=>null);
+            })
+            
+        </script>
+    </body>
+</html>

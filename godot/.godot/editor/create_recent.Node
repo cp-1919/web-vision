@@ -1,0 +1,10 @@
+DirectionalLight3D
+MeshInstance3D
+WorldEnvironment
+Camera3D
+Node3D
+TextureRect
+CanvasLayer
+SubViewport
+Sprite3D
+PanelContainer

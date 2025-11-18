@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>多摄像头相机应用</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            color: white;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .main-content {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            width: 100%;
+            justify-content: center;
+        }
+        
+        .camera-section {
+            flex: 1;
+            min-width: 300px;
+            max-width: 600px;
+        }
+        
+        .camera-container {
+            width: 100%;
+            background-color: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+            position: relative;
+        }
+        
+        #preview {
+            width: 100%;
+            height: 400px;
+            object-fit: cover;
+            display: block;
+        }
+        
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            padding: 20px;
+            background-color: rgba(0, 0, 0, 0.5);
+            border-radius: 10px;
+            margin-top: 20px;
+            width: 100%;
+        }
+        
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        .control-title {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+        
+        .zoom-controls, .camera-controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        .zoom-slider {
+            width: 100%;
+            max-width: 200px;
+        }
+        
+        button {
+            background: linear-gradient(45deg, #4a00e0, #8e2de2);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        button:active {
+            transform: translateY(1px);
+        }
+        
+        .capture-btn {
+            background: linear-gradient(45deg, #ff416c, #ff4b2b);
+            padding: 15px 25px;
+            font-size: 1.1rem;
+        }
+        
+        .zoom-btn {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 8px 15px;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .cameras-section {
+            flex: 1;
+            min-width: 300px;
+            max-width: 500px;
+        }
+        
+        .cameras-container {
+            background-color: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+        }
+        
+        .cameras-title {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .cameras-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 15px;
+        }
+        
+        .camera-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        
+        .camera-card:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-5px);
+        }
+        
+        .camera-card.active {
+            border-color: #ffcc00;
+            background: rgba(255, 204, 0, 0.2);
+        }
+        
+        .camera-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+        
+        .camera-name {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .camera-type {
+            font-size: 0.8rem;
+            opacity: 0.8;
+        }
+        
+        .photo-preview {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            margin-top: 20px;
+            width: 100%;
+        }
+        
+        .preview-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+        
+        #img {
+            max-width: 300px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .status {
+            background-color: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            border-radius: 10px;
+            width: 100%;
+            margin-top: 20px;
+        }
+        
+        .status-title {
+            font-weight: 600;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        
+        .status-info {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .status-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .status-value {
+            font-weight: 600;
+            color: #ffcc00;
+        }
+        
+        @media (max-width: 900px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            .camera-section, .cameras-section {
+                max-width: 100%;
+            }
+        }
+        
+        @media (max-width: 600px) {
+            .controls {
+                flex-direction: column;
+            }
+            
+            .control-group {
+                min-width: 100%;
+            }
+            
+            #preview {
+                height: 300px;
+            }
+            
+            .cameras-grid {
+                grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>多摄像头相机应用</h1>
+            <p class="subtitle">支持多个后置摄像头切换和变焦功能</p>
+        </header>
+        
+        <div class="main-content">
+            <div class="camera-section">
+                <div class="camera-container">
+                    <video id="preview" autoplay playsinline></video>
+                </div>
+                
+                <div class="controls">
+                    <div class="control-group">
+                        <div class="control-title">变焦控制</div>
+                        <div class="zoom-controls">
+                            <input type="range" min="1" max="5" step="0.1" value="1" class="zoom-slider" id="zoomSlider">
+                            <span id="zoomValue">1x</span>
+                        </div>
+                    </div>
+                    
+                    <div class="control-group">
+                        <div class="control-title">相机控制</div>
+                        <div class="camera-controls">
+                            <button id="switchCamera">切换前后摄像头</button>
+                            <button class="capture-btn" id="captureBtn">拍照</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="photo-preview">
+                    <div class="preview-title">照片预览</div>
+                    <img id="img" src="" alt="照片预览">
+                    <button id="downloadBtn">下载照片</button>
+                </div>
+            </div>
+            
+            <div class="cameras-section">
+                <div class="cameras-container">
+                    <div class="cameras-title">可用摄像头</div>
+                    <div class="cameras-grid" id="camerasGrid">
+                        <!-- 摄像头卡片将通过JavaScript动态生成 -->
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="status">
+            <div class="status-title">设备状态</div>
+            <div class="status-info">
+                <div class="status-item">
+                    <div>屏幕方向</div>
+                    <div class="status-value" id="orientationStatus">检测中...</div>
+                </div>
+                <div class="status-item">
+                    <div>设备倾斜</div>
+                    <div class="status-value" id="tiltStatus">检测中...</div>
+                </div>
+                <div class="status-item">
+                    <div>当前相机</div>
+                    <div class="status-value" id="cameraStatus">后置</div>
+                </div>
+            </div>
+        </div>
+        
+        <canvas id="snapshot" style="display: none;"></canvas>
+    </div>
+
+    <script>
+        // 全局变量
+        let currentStream = null;
+        let currentFacingMode = "environment"; // 默认使用后置摄像头
+        let currentZoom = 1;
+        let cameras = [];
+        let currentCameraId = null;
+
+        // DOM 元素
+        const preview = document.getElementById('preview');
+        const snapshot = document.getElementById('snapshot');
+        const img = document.getElementById('img');
+        const zoomSlider = document.getElementById('zoomSlider');
+        const zoomValue = document.getElementById('zoomValue');
+        const switchCameraBtn = document.getElementById('switchCamera');
+        const captureBtn = document.getElementById('captureBtn');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const orientationStatus = document.getElementById('orientationStatus');
+        const tiltStatus = document.getElementById('tiltStatus');
+        const cameraStatus = document.getElementById('cameraStatus');
+        const camerasGrid = document.getElementById('camerasGrid');
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            enumerateCameras();
+            setupEventListeners();
+            setupDeviceOrientation();
+        });
+
+        // 设置事件监听器
+        function setupEventListeners() {
+            zoomSlider.addEventListener('input', function() {
+                currentZoom = parseFloat(this.value);
+                zoomValue.textContent = currentZoom.toFixed(1) + 'x';
+                applyZoom(currentZoom);
+            });
+
+            switchCameraBtn.addEventListener('click', switchCamera);
+            captureBtn.addEventListener('click', capturePhoto);
+            downloadBtn.addEventListener('click', downloadPhoto);
+        }
+
+        // 枚举所有摄像头
+        function enumerateCameras() {
+            navigator.mediaDevices.enumerateDevices()
+                .then(devices => {
+                    cameras = devices.filter(device => device.kind === 'videoinput');
+                    renderCameraCards();
+                    
+                    // 默认选择第一个后置摄像头
+                    const backCameras = cameras.filter(camera => 
+                        camera.label.toLowerCase().includes('back') || 
+                        camera.label.toLowerCase().includes('rear') ||
+                        camera.label.toLowerCase().includes('环境') ||
+                        camera.label.toLowerCase().includes('后置')
+                    );
+                    
+                    if (backCameras.length > 0) {
+                        selectCamera(backCameras[0].deviceId);
+                    } else if (cameras.length > 0) {
+                        selectCamera(cameras[0].deviceId);
+                    }
+                })
+                .catch(err => {
+                    console.error('枚举摄像头失败:', err);
+                });
+        }
+
+        // 渲染摄像头卡片
+        function renderCameraCards() {
+            camerasGrid.innerHTML = '';
+            
+            cameras.forEach(camera => {
+                const isBackCamera = camera.label.toLowerCase().includes('back') || 
+                                    camera.label.toLowerCase().includes('rear') ||
+                                    camera.label.toLowerCase().includes('环境') ||
+                                    camera.label.toLowerCase().includes('后置');
+                
+                const isFrontCamera = camera.label.toLowerCase().includes('front') || 
+                                     camera.label.toLowerCase().includes('user') ||
+                                     camera.label.toLowerCase().includes('前置') ||
+                                     camera.label.toLowerCase().includes('自拍');
+                
+                const cameraType = isBackCamera ? '后置' : (isFrontCamera ? '前置' : '其他');
+                
+                const card = document.createElement('div');
+                card.className = 'camera-card';
+                if (camera.deviceId === currentCameraId) {
+                    card.classList.add('active');
+                }
+                
+                card.innerHTML = `
+                    <div class="camera-icon">📷</div>
+                    <div class="camera-name">${camera.label || '未知摄像头'}</div>
+                    <div class="camera-type">${cameraType}</div>
+                `;
+                
+                card.addEventListener('click', () => {
+                    selectCamera(camera.deviceId);
+                });
+                
+                camerasGrid.appendChild(card);
+            });
+        }
+
+        // 选择摄像头
+        function selectCamera(deviceId) {
+            currentCameraId = deviceId;
+            const selectedCamera = cameras.find(camera => camera.deviceId === deviceId);
+            
+            if (selectedCamera) {
+                const isBackCamera = selectedCamera.label.toLowerCase().includes('back') || 
+                                    selectedCamera.label.toLowerCase().includes('rear') ||
+                                    selectedCamera.label.toLowerCase().includes('环境') ||
+                                    selectedCamera.label.toLowerCase().includes('后置');
+                
+                currentFacingMode = isBackCamera ? "environment" : "user";
+                startCamera();
+                renderCameraCards();
+            }
+        }
+
+        // 启动摄像头
+        function startCamera() {
+            if (currentStream) {
+                currentStream.getTracks().forEach(track => track.stop());
+            }
+
+            const constraints = {
+                video: { 
+                    deviceId: currentCameraId ? { exact: currentCameraId } : undefined,
+                    width: { ideal: 1280 },
+                    height: { ideal: 720 }
+                }
+            };
+
+            navigator.mediaDevices.getUserMedia(constraints)
+                .then(function(stream) {
+                    currentStream = stream;
+                    preview.srcObject = stream;
+                    
+                    // 获取相机功能并设置变焦范围
+                    const track = stream.getVideoTracks()[0];
+                    const capabilities = track.getCapabilities();
+                    
+                    if (capabilities.zoom) {
+                        zoomSlider.min = capabilities.zoom.min || 1;
+                        zoomSlider.max = capabilities.zoom.max || 5;
+                        zoomSlider.step = capabilities.zoom.step || 0.1;
+                    }
+                    
+                    updateCameraStatus();
+                })
+                .catch(function(err) {
+                    console.error("无法获取媒体设备", err);
+                    alert("无法访问摄像头，请确保已授予摄像头权限");
+                });
+        }
+
+        // 切换前后摄像头
+        function switchCamera() {
+            // 找到相反类型的摄像头
+            const currentCamera = cameras.find(camera => camera.deviceId === currentCameraId);
+            const isCurrentBackCamera = currentCamera && (
+                currentCamera.label.toLowerCase().includes('back') || 
+                currentCamera.label.toLowerCase().includes('rear') ||
+                currentCamera.label.toLowerCase().includes('环境') ||
+                currentCamera.label.toLowerCase().includes('后置')
+            );
+            
+            // 寻找相反类型的摄像头
+            const oppositeCameras = cameras.filter(camera => {
+                const isBackCamera = camera.label.toLowerCase().includes('back') || 
+                                    camera.label.toLowerCase().includes('rear') ||
+                                    camera.label.toLowerCase().includes('环境') ||
+                                    camera.label.toLowerCase().includes('后置');
+                
+                return isCurrentBackCamera ? !isBackCamera : isBackCamera;
+            });
+            
+            if (oppositeCameras.length > 0) {
+                selectCamera(oppositeCameras[0].deviceId);
+            } else {
+                alert("未找到其他类型的摄像头");
+            }
+        }
+
+        // 应用变焦
+        function applyZoom(zoom) {
+            if (!currentStream) return;
+            
+            const track = currentStream.getVideoTracks()[0];
+            const capabilities = track.getCapabilities();
+            
+            if (capabilities.zoom) {
+                track.applyConstraints({
+                    advanced: [{ zoom: zoom }]
+                }).catch(e => console.error(e));
+            }
+        }
+
+        // 拍照
+        function capturePhoto() {
+            const context = snapshot.getContext('2d');
+            
+            // 设置canvas尺寸与视频相同
+            snapshot.width = preview.videoWidth;
+            snapshot.height = preview.videoHeight;
+            
+            // 绘制当前视频帧到canvas
+            context.drawImage(preview, 0, 0, snapshot.width, snapshot.height);
+            
+            // 导出图片
+            const imageUrl = snapshot.toDataURL('image/png');
+            img.src = imageUrl;
+            
+            // 存储图片数据以便下载
+            img.dataset.downloadUrl = imageUrl;
+        }
+
+        // 下载照片
+        function downloadPhoto() {
+            if (!img.dataset.downloadUrl) {
+                alert('请先拍照！');
+                return;
+            }
+            
+            const a = document.createElement('a');
+            a.href = img.dataset.downloadUrl;
+            a.download = 'photo_' + new Date().toISOString().replace(/[:.]/g, '-') + '.png';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        }
+
+        // 更新相机状态显示
+        function updateCameraStatus() {
+            const currentCamera = cameras.find(camera => camera.deviceId === currentCameraId);
+            if (currentCamera) {
+                const isBackCamera = currentCamera.label.toLowerCase().includes('back') || 
+                                    currentCamera.label.toLowerCase().includes('rear') ||
+                                    currentCamera.label.toLowerCase().includes('环境') ||
+                                    currentCamera.label.toLowerCase().includes('后置');
+                
+                cameraStatus.textContent = isBackCamera ? "后置" : "前置";
+                cameraStatus.textContent += ` (${currentCamera.label || '未知'})`;
+            }
+        }
+
+        // 设置设备方向检测
+        function setupDeviceOrientation() {
+            // 屏幕方向检测
+            if ('orientation' in screen) {
+                const updateOrientation = () => {
+                    orientationStatus.textContent = 
+                        screen.orientation.type.includes('landscape') ? '横向' : '纵向';
+                };
+                
+                screen.orientation.addEventListener('change', updateOrientation);
+                updateOrientation();
+            } else {
+                orientationStatus.textContent = '不支持';
+            }
+
+            // 设备倾斜检测
+            if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+                // iOS兼容
+                DeviceOrientationEvent.requestPermission()
+                    .then(permissionState => {
+                        if (permissionState === 'granted') {
+                            window.addEventListener('deviceorientation', handleDeviceOrientation);
+                        } else {
+                            tiltStatus.textContent = '权限被拒绝';
+                        }
+                    })
+                    .catch(console.error);
+            } else if ('DeviceOrientationEvent' in window) {
+                // 安卓和其他浏览器
+                window.addEventListener('deviceorientation', handleDeviceOrientation);
+            } else {
+                tiltStatus.textContent = '不支持';
+            }
+        }
+
+        // 处理设备方向事件
+        function handleDeviceOrientation(event) {
+            const beta = event.beta;  // 前后倾斜角度 [-180,180]
+            const gamma = event.gamma; // 左右倾斜角度 [-90,90]
+
+            if (beta !== null && gamma !== null) {
+                if (Math.abs(beta) < 15 && Math.abs(gamma) < 15) {
+                    tiltStatus.textContent = "水平";
+                } else if (Math.abs(beta) > 75 && Math.abs(gamma) < 15) {
+                    tiltStatus.textContent = "垂直";
+                } else {
+                    tiltStatus.textContent = "倾斜";
+                }
+            }
+        }
+    </script>
+</body>
+</html>
