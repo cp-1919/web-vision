@@ -1,0 +1,13 @@
+[gd_scene load_steps=3 format=3 uid="uid://bw8vkaq3l5c2v"]
+
+[ext_resource type="Script" path="res://ui/InteractiveSprite3D.gd" id="1_8b1mw"]
+
+[sub_resource type="QuadMesh" id="QuadMesh_6ytbd"]
+
+[node name="InteractiveSprite3D" type="Sprite3D"]
+script = ExtResource("1_8b1mw")
+
+[node name="Area3D" type="Area3D" parent="."]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Area3D"]
+shape = SubResource("QuadMesh_6ytbd")

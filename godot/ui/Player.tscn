@@ -15,6 +15,6 @@ script = ExtResource("2_urgpd")
 UseGysroscope = false
 metadata/_custom_type_script = "uid://s5ugrpk4rfw4"
 
-[node name="Sprite3D" type="Sprite3D" parent="."]
+[node name="Environment" type="Sprite3D" parent="."]
 transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, -4)
 script = ExtResource("3_dbf70")
