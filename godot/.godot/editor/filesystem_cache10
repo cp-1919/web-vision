@@ -1,6 +1,6 @@
 1b6fe65c9174fb55ef6ce19132d8663b
-::res://::1763881150
-export_presets.cfg::TextFile::-1::1762767783::0::1::::<><><>0<>0<><>::
+::res://::1767530377
+export_presets.cfg::TextFile::-1::1766586352::0::1::::<><><>0<>0<><>::
 ::res://addons/::1743425653
 ::res://addons/cardboard_vr/::1743425653
 cardboard_vr.gd::GDScript::3454528070450901063::1743425653::0::1::::<>EditorPlugin<><>0<>1<><>::
@@ -14,11 +14,13 @@ cardboard_view.gd::GDScript::6295707690338087487::1743425653::0::1::::CardboardV
 cardboard_vr_camera.gd::GDScript::1326556489287936245::1743425653::0::1::::CardboardVRCamera<>Camera3D<><>0<>0<><>::
 ::res://addons/cardboard_vr/shaders/::1743425653
 LensBarrelShader.gdshader::Shader::8056538232230751613::1743425653::0::1::::<><><>0<>0<><>::
-::res://logic/::1762509681
-webcam_bridge.gd::GDScript::2508983850488072504::1763813028::0::1::::<>Sprite3D<><>0<>0<><>::
-::res://ui/::1763872357
+::res://logic/::1766460519
+webcam_bridge.gd::GDScript::2508983850488072504::1766464584::0::1::::<>Sprite3D<><>0<>0<><>::
+::res://ui/::1766460495
+InteractiveSprite3D.gd::GDScript::4221994448659008064::1763888530::0::1::::<>Sprite3D<><>0<>0<><>::
+InteractiveSprite3D.tscn::PackedScene::3999992650405875411::1763888531::0::1::::<><><>0<>0<><>::res://ui/InteractiveSprite3D.gd
 MainScene.tscn::PackedScene::4996678885537176449::1762506669::0::1::::<><><>0<>0<><>::uid://dxnx8vdvccdxo::::res://ui/Player.tscn
-Player.tscn::PackedScene::8801898896170981048::1763872357::0::1::::<><><>0<>0<><>::uid://s5ugrpk4rfw4::::res://addons/cardboard_vr/scripts/cardboard_vr_camera.gd<>uid://bb0mukwgqyltg::::res://logic/webcam_bridge.gd
+Player.tscn::PackedScene::8801898896170981048::1766460495::0::1::::<><><>0<>0<><>::uid://s5ugrpk4rfw4::::res://addons/cardboard_vr/scripts/cardboard_vr_camera.gd<>uid://bb0mukwgqyltg::::res://logic/webcam_bridge.gd
 ::res://ui/Images/::1761645888
 CardboardVRCamera.png::CompressedTexture2D::6216698383143740962::1743425653::1761645888::1::::<><><>0<>0<>b3f7d4b9476574b8a5d2611decab220b<>res://.godot/imported/CardboardVRCamera.png-dadd334bf46e7ae83dc77a7ef1c906d1.s3tc.ctex<*>res://.godot/imported/CardboardVRCamera.png-dadd334bf46e7ae83dc77a7ef1c906d1.etc2.ctex::
 CardboardVRCamera.svg::CompressedTexture2D::1228019835661718601::1743425653::1761645888::1::::<><><>0<>0<>4cc234065dfa457689d9ce4cc1e13901<>res://.godot/imported/CardboardVRCamera.svg-836aabc146002300eb8348d47fc76804.s3tc.ctex<*>res://.godot/imported/CardboardVRCamera.svg-836aabc146002300eb8348d47fc76804.etc2.ctex::

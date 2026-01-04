@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>浏览器测试验证</title>
+  <style>
+    body {
+      font-family: monospace;
+      padding: 20px;
+      background: #1e1e1e;
+      color: #d4d4d4;
+    }
+    .success {
+      color: #4ec9b0;
+    }
+    .error {
+      color: #f48771;
+    }
+    .info {
+      color: #dcdcaa;
+    }
+  </style>
+</head>
+<body>
+  <h1>🧪 浏览器测试环境验证</h1>
+  <div id="output"></div>
+
+  <script src="../src/logic/iframe-manager.js"></script>
+  <script src="./iframe-manager.browser.test.js"></script>
+
+  <script>
+    const output = document.getElementById('output');
+
+    function log(message, type = 'info') {
+      const div = document.createElement('div');
+      div.className = type;
+      div.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+      output.appendChild(div);
+    }
+
+    async function runValidation() {
+      log('开始验证浏览器测试环境...', 'info');
+
+      // 检查IframeManager是否加载
+      if (typeof window.IframeManager === 'undefined') {
+        log('❌ IframeManager 未加载', 'error');
+        return;
+      }
+      log('✅ IframeManager 已加载', 'success');
+
+      // 检查测试定义是否存在
+      if (typeof window.testDefinitions === 'undefined') {
+        log('❌ 测试定义未加载', 'error');
+        return;
+      }
+      log(`✅ 测试定义已加载，共 ${window.testDefinitions.length} 个测试`, 'success');
+
+      // 创建iframe管理器实例
+      try {
+        const manager = new window.IframeManager();
+        log('✅ iframe管理器实例创建成功', 'success');
+
+        // 测试基本功能
+        const iframeId = manager.create({
+          src: 'https://example.com',
+        });
+        log(`✅ 创建iframe成功，ID: ${iframeId}`, 'success');
+
+        if (manager.exists(iframeId)) {
+          log('✅ iframe存在性检查通过', 'success');
+        } else {
+          log('❌ iframe存在性检查失败', 'error');
+        }
+
+        // 销毁iframe
+        if (manager.destroy(iframeId)) {
+          log('✅ iframe销毁成功', 'success');
+        } else {
+          log('❌ iframe销毁失败', 'error');
+        }
+
+        log('🎉 浏览器测试环境验证完成！', 'success');
+        log('现在可以打开 run-tests.html 进行完整测试', 'info');
+
+      } catch (error) {
+        log(`❌ 测试过程中出现错误: ${error.message}`, 'error');
+      }
+    }
+
+    // 等待页面加载完成
+    window.addEventListener('DOMContentLoaded', () => {
+      setTimeout(runValidation, 500);
+    });
+  </script>
+</body>
+</html>

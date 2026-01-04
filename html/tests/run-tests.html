@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>iframe-manager 浏览器测试</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+      background: #f5f5f5;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      color: #333;
+      margin-bottom: 20px;
+    }
+
+    .test-section {
+      background: white;
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .test-result {
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 4px;
+      font-family: monospace;
+      font-size: 14px;
+    }
+
+    .test-pass {
+      background: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+    }
+
+    .test-fail {
+      background: #f8d7da;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+    }
+
+    .test-pending {
+      background: #fff3cd;
+      color: #856404;
+      border: 1px solid #ffeeba;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 20px;
+      border-radius: 8px;
+      text-align: center;
+    }
+
+    .stat-card h3 {
+      font-size: 14px;
+      margin-bottom: 10px;
+      opacity: 0.9;
+    }
+
+    .stat-card .number {
+      font-size: 36px;
+      font-weight: bold;
+    }
+
+    button {
+      background: #667eea;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      margin-right: 10px;
+      margin-bottom: 10px;
+      transition: background 0.3s;
+    }
+
+    button:hover {
+      background: #5568d3;
+    }
+
+    button:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+    }
+
+    .console {
+      background: #1e1e1e;
+      color: #d4d4d4;
+      padding: 15px;
+      border-radius: 6px;
+      font-family: 'Courier New', monospace;
+      font-size: 13px;
+      max-height: 400px;
+      overflow-y: auto;
+      margin-top: 20px;
+    }
+
+    .console-line {
+      margin: 5px 0;
+    }
+
+    .console-log {
+      color: #4ec9b0;
+    }
+
+    .console-error {
+      color: #f48771;
+    }
+
+    .console-warn {
+      color: #dcdcaa;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 40px;
+      color: #666;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🧪 iframe-manager 浏览器测试运行器</h1>
+
+    <div class="test-section">
+      <h2>测试控制</h2>
+      <div style="margin-top: 15px;">
+        <button onclick="runAllTests()" id="runBtn">运行所有测试</button>
+        <button onclick="clearResults()" id="clearBtn">清除结果</button>
+        <button onclick="runSpecificTest('create')" id="createBtn">测试创建功能</button>
+        <button onclick="runSpecificTest('destroy')" id="destroyBtn">测试销毁功能</button>
+      </div>
+    </div>
+
+    <div class="stats" id="stats" style="display: none;">
+      <div class="stat-card">
+        <h3>总测试数</h3>
+        <div class="number" id="totalTests">0</div>
+      </div>
+      <div class="stat-card">
+        <h3>通过</h3>
+        <div class="number" id="passedTests">0</div>
+      </div>
+      <div class="stat-card">
+        <h3>失败</h3>
+        <div class="number" id="failedTests">0</div>
+      </div>
+      <div class="stat-card">
+        <h3>跳过</h3>
+        <div class="number" id="skippedTests">0</div>
+      </div>
+    </div>
+
+    <div class="test-section">
+      <h2>测试结果</h2>
+      <div id="testResults" class="loading">
+        点击"运行所有测试"开始测试...
+      </div>
+    </div>
+
+    <div class="test-section">
+      <h2>控制台输出</h2>
+      <div class="console" id="consoleOutput">
+        <div class="console-line console-log">等待测试开始...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 加载iframe-manager -->
+  <script src="../src/logic/iframe-manager.js"></script>
+
+  <script>
+    // 简单的测试框架
+    let tests = [];
+    let currentTestIndex = 0;
+    let testResults = {
+      passed: 0,
+      failed: 0,
+      skipped: 0,
+      total: 0
+    };
+
+    // 模拟console.log
+    const originalLog = console.log;
+    const originalError = console.error;
+    const originalWarn = console.warn;
+
+    function logToConsole(type, message) {
+      const consoleOutput = document.getElementById('consoleOutput');
+      const line = document.createElement('div');
+      line.className = `console-line console-${type}`;
+      line.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+      consoleOutput.appendChild(line);
+      consoleOutput.scrollTop = consoleOutput.scrollHeight;
+    }
+
+    console.log = function(...args) {
+      originalLog.apply(console, args);
+      logToConsole('log', args.join(' '));
+    };
+
+    console.error = function(...args) {
+      originalError.apply(console, args);
+      logToConsole('error', args.join(' '));
+    };
+
+    console.warn = function(...args) {
+      originalWarn.apply(console, args);
+      logToConsole('warn', args.join(' '));
+    };
+
+    // 测试函数
+    function test(name, fn) {
+      tests.push({ name, fn });
+    }
+
+    function expect(actual) {
+      return {
+        toBe: (expected) => {
+          if (actual !== expected) {
+            throw new Error(`Expected ${expected} but got ${actual}`);
+          }
+        },
+        toEqual: (expected) => {
+          if (JSON.stringify(actual) !== JSON.stringify(expected)) {
+            throw new Error(`Expected ${JSON.stringify(expected)} but got ${JSON.stringify(actual)}`);
+          }
+        },
+        toBeTruthy: () => {
+          if (!actual) {
+            throw new Error(`Expected truthy value but got ${actual}`);
+          }
+        },
+        toBeFalsy: () => {
+          if (actual) {
+            throw new Error(`Expected falsy value but got ${actual}`);
+          }
+        },
+        toBeNull: () => {
+          if (actual !== null) {
+            throw new Error(`Expected null but got ${actual}`);
+          }
+        },
+        toBeDefined: () => {
+          if (actual === undefined) {
+            throw new Error(`Expected defined value but got undefined`);
+          }
+        },
+        toMatch: (regex) => {
+          if (!regex.test(actual)) {
+            throw new Error(`Expected ${actual} to match ${regex}`);
+          }
+        }
+      };
+    }
+
+    function describe(name, fn) {
+      console.log(`\n📋 ${name}`);
+      fn();
+    }
+
+    // 模拟Jest的beforeEach和afterEach
+    let beforeEachFn = () => {};
+    let afterEachFn = () => {};
+
+    function beforeEach(fn) {
+      beforeEachFn = fn;
+    }
+
+    function afterEach(fn) {
+      afterEachFn = fn;
+    }
+
+    // 加载并执行测试文件
+    async function loadTestFile() {
+      try {
+        console.log('🔄 开始加载测试文件...');
+
+        // 检查iframe-manager.js是否已加载
+        if (typeof window.IframeManager === 'undefined') {
+          throw new Error('IframeManager is not loaded. Please include iframe-manager.js first.');
+        }
+        console.log('✅ IframeManager已加载');
+
+        // 加载浏览器版测试文件
+        const response = await fetch('./iframe-manager.browser.test.js');
+        if (!response.ok) {
+          throw new Error(`Failed to fetch test file: ${response.status}`);
+        }
+        const testCode = await response.text();
+        console.log('📦 测试文件已获取，大小:', testCode.length);
+
+        // 使用动态创建script标签的方式加载测试代码
+        const script = document.createElement('script');
+        script.textContent = testCode;
+        document.body.appendChild(script);
+        console.log('📜 测试代码已添加到页面');
+
+        // 等待测试加载完成
+        await new Promise(resolve => setTimeout(resolve, 200));
+
+        // 如果有全局的loadTestFile函数，调用它来获取测试
+        if (typeof window.loadTestFile === 'function') {
+          console.log('🚀 调用loadTestFile...');
+          const loadedTests = await window.loadTestFile();
+          console.log('✅ 测试加载完成，共', loadedTests.length, '个测试');
+          return loadedTests;
+        } else {
+          console.error('❌ window.loadTestFile 函数未找到');
+          return [];
+        }
+      } catch (error) {
+        console.error('❌ 加载测试文件失败:', error);
+        return [];
+      }
+    }
+
+    // 运行单个测试
+    async function runTest(test) {
+      try {
+        // 获取测试文件中定义的beforeEach和afterEach函数
+        const beforeEach = window.getBeforeEachFn ? window.getBeforeEachFn() : beforeEachFn;
+        const afterEach = window.getAfterEachFn ? window.getAfterEachFn() : afterEachFn;
+
+        console.log(`🔧 运行测试: ${test.name}`);
+        console.log('  - beforeEach类型:', typeof beforeEach);
+        console.log('  - test.fn类型:', typeof test.fn);
+        console.log('  - afterEach类型:', typeof afterEach);
+
+        if (typeof beforeEach !== 'function') {
+          throw new Error('beforeEach is not a function');
+        }
+
+        await beforeEach();
+        console.log('  ✅ beforeEach执行完成');
+
+        await test.fn();
+        console.log('  ✅ 测试函数执行完成');
+
+        await afterEach();
+        console.log('  ✅ afterEach执行完成');
+
+        console.log(`✅ 测试完成: ${test.name}`);
+        return { success: true };
+      } catch (error) {
+        console.error(`❌ 测试失败: ${test.name}`, error);
+        return { success: false, error: error.message };
+      }
+    }
+
+    // 显示测试结果
+    function displayResult(test, result) {
+      const testResults = document.getElementById('testResults');
+      const div = document.createElement('div');
+      div.className = `test-result ${result.success ? 'test-pass' : 'test-fail'}`;
+      div.innerHTML = `
+        <strong>${result.success ? '✅' : '❌'} ${test.name}</strong>
+        ${result.success ? '' : `<br><small>${result.error}</small>`}
+      `;
+      testResults.appendChild(div);
+    }
+
+    // 更新统计信息
+    function updateStats() {
+      const statsDiv = document.getElementById('stats');
+      statsDiv.style.display = 'grid';
+
+      document.getElementById('totalTests').textContent = testResults.total;
+      document.getElementById('passedTests').textContent = testResults.passed;
+      document.getElementById('failedTests').textContent = testResults.failed;
+      document.getElementById('skippedTests').textContent = testResults.skipped;
+    }
+
+    // 清除结果
+    function clearResults() {
+      document.getElementById('testResults').innerHTML = '<div class="loading">测试已清除，点击运行按钮重新开始...</div>';
+      document.getElementById('consoleOutput').innerHTML = '<div class="console-line console-log">等待测试开始...</div>';
+      tests = [];
+      testResults = { passed: 0, failed: 0, skipped: 0, total: 0 };
+      document.getElementById('stats').style.display = 'none';
+    }
+
+    // 运行所有测试
+    async function runAllTests() {
+      const runBtn = document.getElementById('runBtn');
+      runBtn.disabled = true;
+      runBtn.textContent = '运行中...';
+
+      console.log('🚀 开始运行测试...');
+      clearResults();
+
+      tests = await loadTestFile();
+      testResults.total = tests.length;
+
+      console.log(`📊 共 ${tests.length} 个测试`);
+
+      for (let i = 0; i < tests.length; i++) {
+        const result = await runTest(tests[i]);
+        if (result.success) {
+          testResults.passed++;
+        } else {
+          testResults.failed++;
+        }
+        displayResult(tests[i], result);
+      }
+
+      updateStats();
+      console.log(`\n✨ 测试完成！通过: ${testResults.passed}, 失败: ${testResults.failed}`);
+
+      runBtn.disabled = false;
+      runBtn.textContent = '运行所有测试';
+    }
+
+    // 运行特定测试
+    async function runSpecificTest(category) {
+      await runAllTests();
+      // 这里可以添加过滤逻辑，暂时复用runAllTests
+    }
+
+    // 页面加载完成后的初始化
+    window.addEventListener('DOMContentLoaded', () => {
+      console.log('✅ iframe-manager 测试运行器已加载');
+      console.log('💡 点击"运行所有测试"按钮开始测试');
+    });
+  </script>
+</body>
+</html>

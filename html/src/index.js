@@ -1,5 +1,3 @@
-import { InteractCamera } from './camera';
+import { CameraApp } from './logic/app.js';
 
-export {
-    InteractCamera
-}
+export { CameraApp };

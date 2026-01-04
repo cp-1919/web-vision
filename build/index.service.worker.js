@@ -4,7 +4,7 @@
 // Incrementing CACHE_VERSION will kick off the install event and force
 // previously cached resources to be updated from the network.
 /** @type {string} */
-const CACHE_VERSION = '1762767782|2397422285';
+const CACHE_VERSION = '1766586352|36725023';
 /** @type {string} */
 const CACHE_PREFIX = 'CardboardVR-sw-cache-';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
