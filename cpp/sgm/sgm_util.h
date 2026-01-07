@@ -1,9 +1,3 @@
-/* -*-c++-*- SemiGlobalMatching - Copyright (C) 2020.
-* Author	: Yingsong Li(Ethan Li) <ethan.li.whu@gmail.com>
-* https://github.com/ethan-li-coding/SemiGlobalMatching
-* Describe	: implement of sgm_util
-*/
-
 #pragma once
 #include "sgm_types.h"
 

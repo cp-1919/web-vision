@@ -1,16 +1,10 @@
-/* -*-c++-*- SemiGlobalMatching - Copyright (C) 2020.
-* Author	: Yingsong Li(Ethan Li) <ethan.li.whu@gmail.com>
-* https://github.com/ethan-li-coding/SemiGlobalMatching
-* Describe	: header of semi-global matching class
-*/
-
 #pragma once
 
 #include "sgm_types.h"
 #include <vector>
 
 /**
- * \brief SemiGlobalMatchingÀà£¨General implementation of Semi-Global Matching£©
+ * \brief SemiGlobalMatchingï¿½à£¨General implementation of Semi-Global Matchingï¿½ï¿½
  */
 class SemiGlobalMatching
 {
@@ -19,35 +13,35 @@ public:
 	~SemiGlobalMatching();
 
 
-	/** \brief Census´°¿Ú³ß´çÀàÐÍ */
+	/** \brief Censusï¿½ï¿½ï¿½Ú³ß´ï¿½ï¿½ï¿½ï¿½ï¿½ */
 	enum CensusSize {
 		Census5x5 = 0,
 		Census9x7
 	};
 
-	/** \brief SGM²ÎÊý½á¹¹Ìå */
+	/** \brief SGMï¿½ï¿½ï¿½ï¿½ï¿½á¹¹ï¿½ï¿½ */
 	struct SGMOption {
-		uint8	num_paths;			// ¾ÛºÏÂ·¾¶Êý 4 and 8
-		sint32  min_disparity;		// ×îÐ¡ÊÓ²î
-		sint32	max_disparity;		// ×î´óÊÓ²î
+		uint8	num_paths;			// ï¿½Ûºï¿½Â·ï¿½ï¿½ï¿½ï¿½ 4 and 8
+		sint32  min_disparity;		// ï¿½ï¿½Ð¡ï¿½Ó²ï¿½
+		sint32	max_disparity;		// ï¿½ï¿½ï¿½ï¿½Ó²ï¿½
 
-		CensusSize census_size;		// census´°¿Ú³ß´ç
+		CensusSize census_size;		// censusï¿½ï¿½ï¿½Ú³ß´ï¿½
 
-		bool	is_check_unique;	// ÊÇ·ñ¼ì²éÎ¨Ò»ÐÔ
-		float32	uniqueness_ratio;	// Î¨Ò»ÐÔÔ¼ÊøãÐÖµ £¨×îÐ¡´ú¼Û-´Î×îÐ¡´ú¼Û)/×îÐ¡´ú¼Û > ãÐÖµ ÎªÓÐÐ§ÏñËØ
+		bool	is_check_unique;	// ï¿½Ç·ï¿½ï¿½ï¿½Î¨Ò»ï¿½ï¿½
+		float32	uniqueness_ratio;	// Î¨Ò»ï¿½ï¿½Ô¼ï¿½ï¿½ï¿½ï¿½Öµ ï¿½ï¿½ï¿½ï¿½Ð¡ï¿½ï¿½ï¿½ï¿½-ï¿½ï¿½ï¿½ï¿½Ð¡ï¿½ï¿½ï¿½ï¿½)/ï¿½ï¿½Ð¡ï¿½ï¿½ï¿½ï¿½ > ï¿½ï¿½Öµ Îªï¿½ï¿½Ð§ï¿½ï¿½ï¿½ï¿½
 
-		bool	is_check_lr;		// ÊÇ·ñ¼ì²é×óÓÒÒ»ÖÂÐÔ
-		float32	lrcheck_thres;		// ×óÓÒÒ»ÖÂÐÔÔ¼ÊøãÐÖµ
+		bool	is_check_lr;		// ï¿½Ç·ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ò»ï¿½ï¿½ï¿½ï¿½
+		float32	lrcheck_thres;		// ï¿½ï¿½ï¿½ï¿½Ò»ï¿½ï¿½ï¿½ï¿½Ô¼ï¿½ï¿½ï¿½ï¿½Öµ
 
-		bool	is_remove_speckles;	// ÊÇ·ñÒÆ³ýÐ¡µÄÁ¬Í¨Çø
-		int		min_speckle_aera;	// ×îÐ¡µÄÁ¬Í¨ÇøÃæ»ý£¨ÏñËØÊý£©
+		bool	is_remove_speckles;	// ï¿½Ç·ï¿½ï¿½Æ³ï¿½Ð¡ï¿½ï¿½ï¿½ï¿½Í¨ï¿½ï¿½
+		int		min_speckle_aera;	// ï¿½ï¿½Ð¡ï¿½ï¿½ï¿½ï¿½Í¨ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 
-		bool	is_fill_holes;		// ÊÇ·ñÌî³äÊÓ²î¿Õ¶´
+		bool	is_fill_holes;		// ï¿½Ç·ï¿½ï¿½ï¿½ï¿½ï¿½Ó²ï¿½Õ¶ï¿½
 
 		// P1,P2 
 		// P2 = P2_init / (Ip-Iq)
-		sint32  p1;				// ³Í·£Ïî²ÎÊýP1
-		sint32  p2_init;		// ³Í·£Ïî²ÎÊýP2
+		sint32  p1;				// ï¿½Í·ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½P1
+		sint32  p2_init;		// ï¿½Í·ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½P2
 
 		SGMOption(): num_paths(8), min_disparity(0), max_disparity(64), census_size(Census5x5),
 		             is_check_unique(true), uniqueness_ratio(0.95f),
@@ -58,114 +52,114 @@ public:
 	};
 public:
 	/**
-	 * \brief ÀàµÄ³õÊ¼»¯£¬Íê³ÉÒ»Ð©ÄÚ´æµÄÔ¤·ÖÅä¡¢²ÎÊýµÄÔ¤ÉèÖÃµÈ
-	 * \param width		ÊäÈë£¬ºËÏßÏñ¶ÔÓ°Ïñ¿í
-	 * \param height	ÊäÈë£¬ºËÏßÏñ¶ÔÓ°Ïñ¸ß
-	 * \param option	ÊäÈë£¬SemiGlobalMatching²ÎÊý
+	 * \brief ï¿½ï¿½Ä³ï¿½Ê¼ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ò»Ð©ï¿½Ú´ï¿½ï¿½Ô¤ï¿½ï¿½ï¿½ä¡¢ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ô¤ï¿½ï¿½ï¿½Ãµï¿½
+	 * \param width		ï¿½ï¿½ï¿½ë£¬ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ó°ï¿½ï¿½ï¿½
+	 * \param height	ï¿½ï¿½ï¿½ë£¬ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ó°ï¿½ï¿½ï¿½
+	 * \param option	ï¿½ï¿½ï¿½ë£¬SemiGlobalMatchingï¿½ï¿½ï¿½ï¿½
 	 */
 	bool Initialize(const sint32& width, const sint32& height, const SGMOption& option);
 
 	/**
-	 * \brief Ö´ÐÐÆ¥Åä
-	 * \param img_left	ÊäÈë£¬×óÓ°ÏñÊý¾ÝÖ¸Õë 
-	 * \param img_right	ÊäÈë£¬ÓÒÓ°ÏñÊý¾ÝÖ¸Õë
-	 * \param disp_left	Êä³ö£¬×óÓ°ÏñÊÓ²îÍ¼Ö¸Õë£¬Ô¤ÏÈ·ÖÅäºÍÓ°ÏñµÈ³ß´çµÄÄÚ´æ¿Õ¼ä
+	 * \brief Ö´ï¿½ï¿½Æ¥ï¿½ï¿½
+	 * \param img_left	ï¿½ï¿½ï¿½ë£¬ï¿½ï¿½Ó°ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö¸ï¿½ï¿½ 
+	 * \param img_right	ï¿½ï¿½ï¿½ë£¬ï¿½ï¿½Ó°ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö¸ï¿½ï¿½
+	 * \param disp_left	ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ó°ï¿½ï¿½ï¿½Ó²ï¿½Í¼Ö¸ï¿½ë£¬Ô¤ï¿½È·ï¿½ï¿½ï¿½ï¿½Ó°ï¿½ï¿½È³ß´ï¿½ï¿½ï¿½Ú´ï¿½Õ¼ï¿½
 	 */
 	bool Match(const uint8* img_left, const uint8* img_right, float32* disp_left);
 
 	/**
-	 * \brief ÖØÉè
-	 * \param width		ÊäÈë£¬ºËÏßÏñ¶ÔÓ°Ïñ¿í
-	 * \param height	ÊäÈë£¬ºËÏßÏñ¶ÔÓ°Ïñ¸ß
-	 * \param option	ÊäÈë£¬SemiGlobalMatching²ÎÊý
+	 * \brief ï¿½ï¿½ï¿½ï¿½
+	 * \param width		ï¿½ï¿½ï¿½ë£¬ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ó°ï¿½ï¿½ï¿½
+	 * \param height	ï¿½ï¿½ï¿½ë£¬ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ó°ï¿½ï¿½ï¿½
+	 * \param option	ï¿½ï¿½ï¿½ë£¬SemiGlobalMatchingï¿½ï¿½ï¿½ï¿½
 	 */
 	bool Reset(const uint32& width, const uint32& height, const SGMOption& option);
 
 private:
 
-	/** \brief Census±ä»» */
+	/** \brief Censusï¿½ä»» */
 	void CensusTransform() const;
 
-	/** \brief ´ú¼Û¼ÆËã	 */
+	/** \brief ï¿½ï¿½ï¿½Û¼ï¿½ï¿½ï¿½	 */
 	void ComputeCost() const;
 
-	/** \brief ´ú¼Û¾ÛºÏ	 */
+	/** \brief ï¿½ï¿½ï¿½Û¾Ûºï¿½	 */
 	void CostAggregation() const;
 
-	/** \brief ÊÓ²î¼ÆËã	 */
+	/** \brief ï¿½Ó²ï¿½ï¿½ï¿½ï¿½	 */
 	void ComputeDisparity() const;
 
-	/** \brief ÊÓ²î¼ÆËã	 */
+	/** \brief ï¿½Ó²ï¿½ï¿½ï¿½ï¿½	 */
 	void ComputeDisparityRight() const;
 
-	/** \brief Ò»ÖÂÐÔ¼ì²é	 */
+	/** \brief Ò»ï¿½ï¿½ï¿½Ô¼ï¿½ï¿½	 */
 	void LRCheck();
 
-	/** \brief ÊÓ²îÍ¼Ìî³ä */
+	/** \brief ï¿½Ó²ï¿½Í¼ï¿½ï¿½ï¿½ */
 	void FillHolesInDispMap();
 
-	/** \brief ÄÚ´æÊÍ·Å	 */
+	/** \brief ï¿½Ú´ï¿½ï¿½Í·ï¿½	 */
 	void Release();
 
 private:
-	/** \brief SGM²ÎÊý	 */
+	/** \brief SGMï¿½ï¿½ï¿½ï¿½	 */
 	SGMOption option_;
 
-	/** \brief Ó°Ïñ¿í	 */
+	/** \brief Ó°ï¿½ï¿½ï¿½	 */
 	sint32 width_;
 
-	/** \brief Ó°Ïñ¸ß	 */
+	/** \brief Ó°ï¿½ï¿½ï¿½	 */
 	sint32 height_;
 
-	/** \brief ×óÓ°ÏñÊý¾Ý	 */
+	/** \brief ï¿½ï¿½Ó°ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½	 */
 	const uint8* img_left_;
 
-	/** \brief ÓÒÓ°ÏñÊý¾Ý	 */
+	/** \brief ï¿½ï¿½Ó°ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½	 */
 	const uint8* img_right_;
 	
-	/** \brief ×óÓ°ÏñcensusÖµ	*/
+	/** \brief ï¿½ï¿½Ó°ï¿½ï¿½censusÖµ	*/
 	void* census_left_;
 	
-	/** \brief ÓÒÓ°ÏñcensusÖµ	*/
+	/** \brief ï¿½ï¿½Ó°ï¿½ï¿½censusÖµ	*/
 	void* census_right_;
 	
-	/** \brief ³õÊ¼Æ¥Åä´ú¼Û	*/
+	/** \brief ï¿½ï¿½Ê¼Æ¥ï¿½ï¿½ï¿½ï¿½ï¿½	*/
 	uint8* cost_init_;
 	
-	/** \brief ¾ÛºÏÆ¥Åä´ú¼Û	*/
+	/** \brief ï¿½Ûºï¿½Æ¥ï¿½ï¿½ï¿½ï¿½ï¿½	*/
 	uint16* cost_aggr_;
 
-	// ¨K ¡ý ¨L   5  3  7
-	// ¡ú    ¡û	 1    2
-	// ¨J ¡ü ¨I   8  4  6
-	/** \brief ¾ÛºÏÆ¥Åä´ú¼Û-·½Ïò1	*/
+	// ï¿½K ï¿½ï¿½ ï¿½L   5  3  7
+	// ï¿½ï¿½    ï¿½ï¿½	 1    2
+	// ï¿½J ï¿½ï¿½ ï¿½I   8  4  6
+	/** \brief ï¿½Ûºï¿½Æ¥ï¿½ï¿½ï¿½ï¿½ï¿½-ï¿½ï¿½ï¿½ï¿½1	*/
 	uint8* cost_aggr_1_;
-	/** \brief ¾ÛºÏÆ¥Åä´ú¼Û-·½Ïò2	*/
+	/** \brief ï¿½Ûºï¿½Æ¥ï¿½ï¿½ï¿½ï¿½ï¿½-ï¿½ï¿½ï¿½ï¿½2	*/
 	uint8* cost_aggr_2_;
-	/** \brief ¾ÛºÏÆ¥Åä´ú¼Û-·½Ïò3	*/
+	/** \brief ï¿½Ûºï¿½Æ¥ï¿½ï¿½ï¿½ï¿½ï¿½-ï¿½ï¿½ï¿½ï¿½3	*/
 	uint8* cost_aggr_3_;
-	/** \brief ¾ÛºÏÆ¥Åä´ú¼Û-·½Ïò4	*/
+	/** \brief ï¿½Ûºï¿½Æ¥ï¿½ï¿½ï¿½ï¿½ï¿½-ï¿½ï¿½ï¿½ï¿½4	*/
 	uint8* cost_aggr_4_;
-	/** \brief ¾ÛºÏÆ¥Åä´ú¼Û-·½Ïò5	*/
+	/** \brief ï¿½Ûºï¿½Æ¥ï¿½ï¿½ï¿½ï¿½ï¿½-ï¿½ï¿½ï¿½ï¿½5	*/
 	uint8* cost_aggr_5_;
-	/** \brief ¾ÛºÏÆ¥Åä´ú¼Û-·½Ïò6	*/
+	/** \brief ï¿½Ûºï¿½Æ¥ï¿½ï¿½ï¿½ï¿½ï¿½-ï¿½ï¿½ï¿½ï¿½6	*/
 	uint8* cost_aggr_6_;
-	/** \brief ¾ÛºÏÆ¥Åä´ú¼Û-·½Ïò7	*/
+	/** \brief ï¿½Ûºï¿½Æ¥ï¿½ï¿½ï¿½ï¿½ï¿½-ï¿½ï¿½ï¿½ï¿½7	*/
 	uint8* cost_aggr_7_;
-	/** \brief ¾ÛºÏÆ¥Åä´ú¼Û-·½Ïò8	*/
+	/** \brief ï¿½Ûºï¿½Æ¥ï¿½ï¿½ï¿½ï¿½ï¿½-ï¿½ï¿½ï¿½ï¿½8	*/
 	uint8* cost_aggr_8_;
 
-	/** \brief ×óÓ°ÏñÊÓ²îÍ¼	*/
+	/** \brief ï¿½ï¿½Ó°ï¿½ï¿½ï¿½Ó²ï¿½Í¼	*/
 	float32* disp_left_;
-	/** \brief ÓÒÓ°ÏñÊÓ²îÍ¼	*/
+	/** \brief ï¿½ï¿½Ó°ï¿½ï¿½ï¿½Ó²ï¿½Í¼	*/
 	float32* disp_right_;
 
-	/** \brief ÊÇ·ñ³õÊ¼»¯±êÖ¾	*/
+	/** \brief ï¿½Ç·ï¿½ï¿½Ê¼ï¿½ï¿½ï¿½ï¿½Ö¾	*/
 	bool is_initialized_;
 
-	/** \brief ÕÚµ²ÇøÏñËØ¼¯	*/
+	/** \brief ï¿½Úµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ø¼ï¿½	*/
 	std::vector<std::pair<int, int>> occlusions_;
-	/** \brief ÎóÆ¥ÅäÇøÏñËØ¼¯	*/
+	/** \brief ï¿½ï¿½Æ¥ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ø¼ï¿½	*/
 	std::vector<std::pair<int, int>> mismatches_;
 };
 

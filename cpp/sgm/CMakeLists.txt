@@ -12,7 +12,6 @@ include_directories( /third-party/opencv/build_wasm )
 file( GLOB opencv_include_modules "/third-party/opencv/modules/*/include" )
 include_directories( ${opencv_include_modules} )
 
-# 此处将所有.cpp文件加入，此处省略下，可以把参与编译的cpp文件全部放在一个文件夹下面 
 add_executable( WebSGM *.cpp)
 
 # Link to opencv.js precompiled
